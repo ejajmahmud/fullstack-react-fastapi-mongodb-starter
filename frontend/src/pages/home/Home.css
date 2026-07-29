@@ -1,0 +1,518 @@
+/* Plain CSS + Google Fonts (JetBrains Mono) — no UI library used in this file */
+@import url("https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap");
+
+:root {
+    /* Global design tokens scoped to the document */
+    --hw-bg: #f1ece1;
+    /* Warm cream page background */
+    --hw-bg-2: #e7e0d0;
+    /* Slightly darker cream used in the radial glow */
+    --hw-ink: #1b1a17;
+    /* Near-black ink for headline + body text */
+    --hw-ink-soft: #5a554c;
+    /* Softened ink for secondary copy and meta */
+    --hw-accent: #c6471a;
+    /* Rust accent for "World" + brand dot */
+    --hw-line: #1b1a17;
+    /* Ink color for dividers */
+    --hw-card: #fbf8f1;
+    /* Lifted off-white surface for the payload card */
+}
+
+.App {
+    /* Outermost wrapper from App.js */
+    min-height: 100vh;
+    /* Always fill the viewport vertically */
+    background: var(--hw-bg);
+    /* Cream base background */
+}
+
+.hw-shell {
+    /* Page shell that contains header, hero, footer */
+    position: relative;
+    /* Establish a positioning context for the grain layer */
+    min-height: 100vh;
+    /* Fill the viewport */
+    background: radial-gradient(
+            /* Soft glow in the upper-right corner */
+            1200px 600px at 80% -10%,
+            /* Glow size + origin */
+            var(--hw-bg-2),
+            /* Inner glow color */
+            transparent 60%
+            /* Fade out by 60% */
+        ),
+        var(--hw-bg);
+    /* Base color underneath the gradient */
+    color: var(--hw-ink);
+    /* Default text color for the page */
+    font-family: "JetBrains Mono", serif;
+    /* Editorial serif everywhere */
+    padding: 32px clamp(24px, 6vw, 96px) 40px;
+    /* Top/horizontal/bottom padding (responsive sides) */
+    display: flex;
+    /* Flex column layout */
+    flex-direction: column;
+    /* Header → hero → footer stack */
+    overflow: hidden;
+    /* Clip the grain layer + glow */
+}
+
+.hw-grain {
+    /* Decorative SVG noise overlay */
+    position: absolute;
+    /* Fixed inside the shell */
+    inset: 0;
+    /* Cover the whole shell */
+    pointer-events: none;
+    /* Never intercept clicks */
+    opacity: 0.35;
+    /* Subtle texture */
+    mix-blend-mode: multiply;
+    /* Blend the noise into the cream */
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.08 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+    /* Inline SVG fractal-noise filter (no extra request) */
+}
+
+.hw-top {
+    /* Top bar (brand + meta) */
+    position: relative;
+    /* Sit above the grain layer */
+    display: flex;
+    /* Horizontal layout */
+    justify-content: space-between;
+    /* Brand left, meta right */
+    align-items: center;
+    /* Vertical centering */
+    z-index: 1;
+    /* Above the grain */
+    font-family: "JetBrains Mono", monospace;
+    /* Mono for UI chrome */
+    font-size: 12px;
+    /* Compact label size */
+    letter-spacing: 0.08em;
+    /* Slight tracking for caps */
+    text-transform: uppercase;
+    /* All-caps look */
+    color: var(--hw-ink-soft);
+    /* Muted ink for chrome */
+}
+
+.hw-brand {
+    /* Brand cluster */
+    display: inline-flex;
+    /* Dot + label inline */
+    align-items: center;
+    /* Center vertically */
+    gap: 10px;
+    /* Space between dot and label */
+}
+
+.hw-dot {
+    /* Accent dot at the brand */
+    width: 8px;
+    /* Dot diameter */
+    height: 8px;
+    /* Dot diameter */
+    background: var(--hw-accent);
+    /* Rust orange */
+    border-radius: 50%;
+    /* Perfect circle */
+    box-shadow: 0 0 0 4px rgba(198, 71, 26, 0.15);
+    /* Soft halo around the dot */
+}
+
+.hw-meta {
+    /* Right-aligned meta block */
+    display: inline-flex;
+    /* Inline layout */
+    align-items: center;
+    /* Center vertically */
+    gap: 18px;
+    /* Space between status + clock */
+}
+
+.hw-status {
+    /* Status pill (text + pulse dot) */
+    display: inline-flex;
+    /* Inline layout */
+    align-items: center;
+    /* Center vertically */
+    gap: 8px;
+    /* Space between pulse and label */
+}
+
+.hw-status-pulse {
+    /* Live status indicator dot */
+    width: 6px;
+    /* Dot diameter */
+    height: 6px;
+    /* Dot diameter */
+    border-radius: 50%;
+    /* Round */
+    background: var(--hw-ink-soft);
+    /* Default (loading) color */
+    animation: hw-pulse 1.6s ease-in-out infinite;
+    /* Subtle pulsing */
+}
+
+.hw-status-connected .hw-status-pulse {
+    /* When API is reachable */
+    background: #2e7d4f;
+    /* Calm green */
+}
+
+.hw-status-offline .hw-status-pulse {
+    /* When API is unreachable */
+    background: #b34a3b;
+    /* Muted red */
+    animation: none;
+    /* No pulse — feels broken on purpose */
+}
+
+@keyframes hw-pulse {
+
+    /* Pulsing animation for the status dot */
+    0%,
+    100% {
+        opacity: 0.4;
+        transform: scale(0.9);
+    }
+
+    /* Resting frames */
+    50% {
+        opacity: 1;
+        transform: scale(1.1);
+    }
+
+    /* Peak frame */
+}
+
+.hw-clock {
+    /* Live clock label */
+    font-variant-numeric: tabular-nums;
+    /* Prevent digit width jitter */
+}
+
+.hw-hero {
+    /* Hero/main section */
+    position: relative;
+    /* Stack above grain */
+    z-index: 1;
+    /* Above the grain layer */
+    flex: 1;
+    /* Fill remaining vertical space */
+    display: flex;
+    /* Column layout */
+    flex-direction: column;
+    /* Stack children */
+    justify-content: center;
+    /* Vertically center the headline group */
+    max-width: 1100px;
+    /* Constrain reading width */
+    padding: 48px 0;
+    /* Breathing room top/bottom */
+    animation: hw-fade 0.9s ease-out;
+    /* Section-level entrance */
+}
+
+@keyframes hw-fade {
+
+    /* Subtle fade-in for the hero */
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+
+    /* Start slightly below */
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    /* End in place */
+}
+
+.hw-eyebrow {
+    /* Mono eyebrow above the headline */
+    font-family: "JetBrains Mono", monospace;
+    /* Mono for UI chrome */
+    font-size: 12px;
+    /* Small label */
+    letter-spacing: 0.16em;
+    /* Wide tracking */
+    text-transform: uppercase;
+    /* Caps */
+    color: var(--hw-accent);
+    /* Rust accent ties to "World" */
+    margin-bottom: 24px;
+    /* Space before headline */
+    animation: hw-slide 0.7s ease-out both;
+    /* Staggered entrance */
+    animation-delay: 0.05s;
+    /* Small delay */
+}
+
+.hw-headline {
+    /* Display headline */
+    font-family: "JetBrains Mono", serif;
+    /* Editorial serif */
+    font-weight: 300;
+    /* Light for the "Hello," line */
+    font-size: clamp(64px, 14vw, 200px);
+    /* Fluid display size */
+    line-height: 0.92;
+    /* Tight leading */
+    letter-spacing: -0.04em;
+    /* Pull glyphs together */
+    margin: 0 0 36px;
+    /* Space before sub-copy */
+    font-variation-settings: "opsz" 144;
+    /* Use the display optical size */
+}
+
+.hw-line {
+    /* Each line of the headline */
+    display: block;
+    /* Stack vertically */
+    animation: hw-slide 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    /* Custom easing entrance */
+}
+
+.hw-line:nth-child(1) {
+    animation-delay: 0.15s;
+}
+
+/* Stagger first line */
+.hw-line:nth-child(2) {
+    animation-delay: 0.3s;
+}
+
+/* Stagger second line */
+
+.hw-line-accent {
+    /* The "World" line */
+    font-style: italic;
+    /* Italic for contrast */
+    font-weight: 800;
+    /* Heavy weight */
+    color: var(--hw-accent);
+    /* Rust accent */
+    padding-left: clamp(40px, 8vw, 120px);
+    /* Indent for editorial offset */
+    position: relative;
+    /* Cursor positioning context */
+}
+
+.hw-cursor {
+    /* Blinking caret next to "World" */
+    display: inline-block;
+    /* Inline-block to size like text */
+    width: 0.12em;
+    /* Caret thickness */
+    height: 0.75em;
+    /* Caret height */
+    background: var(--hw-ink);
+    /* Ink color */
+    margin-left: 0.2em;
+    margin-bottom: 0.05em;
+    /* Small gap from "d" */
+    transform: translateY(0.06em);
+    /* Align with baseline */
+    animation: hw-blink 1.1s steps(2) infinite;
+    /* Hard on/off blink */
+}
+
+@keyframes hw-blink {
+
+    /* Cursor blink animation */
+    50% {
+        opacity: 0;
+    }
+
+    /* Hide at half-cycle */
+}
+
+@keyframes hw-slide {
+
+    /* Slide-up reveal */
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+
+    /* Below + invisible */
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    /* In place + visible */
+}
+
+.hw-sub {
+    /* Sub-copy below the headline */
+    font-family: "JetBrains Mono", serif;
+    /* Match the headline family */
+    font-weight: 400;
+    /* Regular body weight */
+    font-size: clamp(16px, 1.6vw, 20px);
+    /* Fluid body size */
+    line-height: 1.55;
+    /* Comfortable reading */
+    color: var(--hw-ink-soft);
+    /* Soft ink */
+    max-width: 520px;
+    /* Constrain measure */
+    margin: 0 0 40px;
+    /* Space before payload card */
+    animation: hw-slide 0.9s ease-out both;
+    /* Staggered entrance */
+    animation-delay: 0.45s;
+    /* After the headline */
+}
+
+.hw-payload {
+    /* JSON payload card */
+    background: var(--hw-card);
+    /* Off-white surface */
+    border: 1px solid rgba(27, 26, 23, 0.12);
+    /* Hairline ink border */
+    border-radius: 14px;
+    /* Rounded corners */
+    padding: 18px 22px;
+    /* Inner padding */
+    max-width: 460px;
+    /* Card width cap */
+    box-shadow: 0 18px 40px -32px rgba(27, 26, 23, 0.4);
+    /* Soft drop shadow */
+    animation: hw-slide 0.9s ease-out both;
+    /* Staggered entrance */
+    animation-delay: 0.6s;
+    /* After the sub-copy */
+}
+
+.hw-payload-head {
+    /* Card header (verb + path) */
+    display: flex;
+    /* Inline layout */
+    align-items: center;
+    /* Vertical center */
+    gap: 12px;
+    /* Space between chip and code */
+    font-family: "JetBrains Mono", monospace;
+    /* Mono chrome */
+    font-size: 11px;
+    /* Tiny label */
+    letter-spacing: 0.12em;
+    /* Tracking */
+    text-transform: uppercase;
+    /* Caps */
+    color: var(--hw-ink-soft);
+    /* Soft ink */
+    padding-bottom: 10px;
+    /* Space above divider */
+    border-bottom: 1px dashed rgba(27, 26, 23, 0.15);
+    /* Dashed divider */
+    margin-bottom: 12px;
+    /* Space before body */
+}
+
+.hw-payload-head span {
+    /* HTTP verb chip */
+    background: var(--hw-ink);
+    /* Ink fill */
+    color: var(--hw-card);
+    /* Light text */
+    padding: 3px 8px;
+    /* Chip padding */
+    border-radius: 4px;
+    /* Small radius */
+    letter-spacing: 0.1em;
+    /* Tighter tracking */
+}
+
+.hw-payload-head code {
+    /* Endpoint path */
+    font-family: "JetBrains Mono", monospace;
+    /* Mono */
+    color: var(--hw-ink);
+    /* Solid ink */
+}
+
+.hw-payload-body {
+    /* JSON pre block */
+    font-family: "JetBrains Mono", monospace;
+    /* Mono */
+    font-size: 14px;
+    /* Readable size */
+    line-height: 1.6;
+    /* Comfortable spacing */
+    color: var(--hw-ink);
+    /* Ink color */
+    margin: 0;
+    /* Remove default pre margin */
+    white-space: pre-wrap;
+    /* Wrap long lines */
+}
+
+.hw-bottom {
+    /* Footer strip */
+    position: relative;
+    /* Sit above grain */
+    z-index: 1;
+    /* Above the grain layer */
+    display: flex;
+    /* Inline layout */
+    align-items: center;
+    /* Vertical center */
+    gap: 14px;
+    /* Space between elements */
+    font-family: "JetBrains Mono", monospace;
+    /* Mono chrome */
+    font-size: 11px;
+    /* Tiny label */
+    letter-spacing: 0.14em;
+    /* Tracking */
+    text-transform: uppercase;
+    /* Caps */
+    color: var(--hw-ink-soft);
+    /* Soft ink */
+}
+
+.hw-divider {
+    /* Small divider rule between footer chunks */
+    flex: 0 0 24px;
+    /* Fixed 24px width */
+    height: 1px;
+    /* Single pixel */
+    background: var(--hw-ink-soft);
+    /* Soft ink */
+    opacity: 0.4;
+    /* Low contrast */
+}
+
+@media (max-width: 640px) {
+
+    /* Mobile breakpoint */
+    .hw-shell {
+        padding: 20px 22px 28px;
+    }
+
+    /* Tighter padding on small screens */
+    .hw-meta {
+        gap: 12px;
+    }
+
+    /* Tighter meta gap */
+    .hw-clock {
+        display: none;
+    }
+
+    /* Hide clock on mobile to avoid clutter */
+    .hw-line-accent {
+        padding-left: 28px;
+    }
+
+    /* Reduce indent on mobile */
+}

@@ -1,0 +1,9 @@
+{
+    "code-runner.executorMap": {
+        "python": "cd backend && uv run app.py",
+        "javascript": "cd frontend && bun run dev",
+        "typescript": "cd frontend && bun run dev",
+        "javascriptreact": "cd frontend && bun run dev",
+        "typescriptreact": "cd frontend && bun run dev",
+    }
+}
